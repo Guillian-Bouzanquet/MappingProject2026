@@ -2,10 +2,10 @@
 #-*- coding : utf-8 -*-
 
 
-__authors__ = ("XXX", "XXX")
-__contact__ = ("XXX@etu.umontpellier.fr","XXX@etu.umontpellier.fr")
+__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
+__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
 __version__ = "0.0.1"
-__date__ = "12/14/2021"
+__date__ = "24/11/2026"
 __licence__ ="This program is free software: you can redistribute it and/or modify
         it under the terms of the GNU General Public License as published by
         the Free Software Foundation, either version 3 of the License, or
