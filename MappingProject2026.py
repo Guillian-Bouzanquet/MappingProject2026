@@ -40,9 +40,15 @@ import os, sys, re ....
 
 ## 1/ Check, 
 
+## Pour check, je pensais faire des boucles pour vérifier si c'est bien un fichier SAM
+
 ## 2/ Read, 
 
+# On récupère les reads du fichier, on pourrait les récup avec les infos qu'on a dans les fichiers SAM (type R0001 par ex.)
+
 ## 3/ Store,
+
+#On pourrait par ex créer une variable vide dans un premier temps qui pourrait stocker les informations du fichiers FASTA.
 
 ## 4/ Analyse 
 
@@ -216,6 +222,7 @@ def globalPercentCigar():
 def Summary(fileName):
     
    
+#Création de fichier .TXT ou .odt pour faire le résumé.
 
 #### Main function ####
 
