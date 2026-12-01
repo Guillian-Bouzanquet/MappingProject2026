@@ -2,20 +2,20 @@
 #-*- coding : utf-8 -*-
 
 
-__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
-__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
-__version__ = "0.0.1"
-__date__ = "24/11/2026"
-__licence__ ="This program is free software: you can redistribute it and/or modify
-        it under the terms of the GNU General Public License as published by
-        the Free Software Foundation, either version 3 of the License, or
-        (at your option) any later version.
-        This program is distributed in the hope that it will be useful,
-        but WITHOUT ANY WARRANTY; without even the implied warranty of
-        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-        GNU General Public License for more details.
-        You should have received a copy of the GNU General Public License
-        along with this program. If not, see <https://www.gnu.org/licenses/>."
+#__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
+#__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
+#__version__ = "0.0.1"
+#__date__ = "24/11/2026"
+#__licence__ ="This program is free software: you can redistribute it and/or modify
+#        it under the terms of the GNU General Public License as published by
+#        the Free Software Foundation, either version 3 of the License, or
+#        (at your option) any later version.
+#        This program is distributed in the hope that it will be useful,
+#        but WITHOUT ANY WARRANTY; without even the implied warranty of
+#        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+#        GNU General Public License for more details.
+#        You should have received a copy of the GNU General Public License
+#        along with this program. If not, see <https://www.gnu.org/licenses/>."
 
 
      
@@ -33,22 +33,39 @@ __licence__ ="This program is free software: you can redistribute it and/or modi
 
 ############### IMPORT MODULES ###############
 
-import os, sys, re ....
+import os, sys, re
 
 
 ############### FUNCTIONS TO :
 
 ## 1/ Check, 
+#On définit une nouvelle fonction, pour cela on vérifie tout d'abord si le fichier existe.
+#On vérif aussi si le fichier possède la bonne extension sinon ça sort du programme, de même pour le nombre de colonnes
+#L'info est passée ensuite à la partie suivante (faut qu'on voit après comment on compile le tout).
 
-## Pour check, je pensais faire des boucles pour vérifier si c'est bien un fichier SAM
+def checkFileSAM(file): 
+    
+    if not os.path.isfile(file):                      
+        print("Erreur : Le fichier placé en paramètre n'existe pas.")
+        exit()
+
+    if not re.search(r".sam$", file):               
+        print("Erreur : Le fichier donné n'est pas un '.sam', fin du programme.")
+        exit()
+
+    with open(file, "r") as fd:
+        for ligne in fd:
+
+            if not ligne.startswith("@") and ligne.strip() != "":   
+                cols = ligne.rstrip("\r\n").split("\t")
+
+                if len(cols) < 11:                    
+                    print("Erreur : une ligne a moins de 11 colonnes.")
+                    exit()
 
 ## 2/ Read, 
 
-# On récupère les reads du fichier, on pourrait les récup avec les infos qu'on a dans les fichiers SAM (type R0001 par ex.)
-
 ## 3/ Store,
-
-#On pourrait par ex créer une variable vide dans un premier temps qui pourrait stocker les informations du fichiers FASTA.
 
 ## 4/ Analyse 
 
@@ -222,7 +239,6 @@ def globalPercentCigar():
 def Summary(fileName):
     
    
-#Création de fichier .TXT ou .odt pour faire le résumé.
 
 #### Main function ####
 
@@ -233,5 +249,3 @@ def main(argv):
 
 if __name__ == "__main__":
     main(sys.argv[1:])
-
-    #A voir si on touche ça pour le moment.
