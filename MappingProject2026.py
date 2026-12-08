@@ -4,7 +4,7 @@
 
 #__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
 #__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
-#__version__ = "0.0.1"
+#__version__ = "0.1.0"
 #__date__ = "24/11/2026"
 #__licence__ ="This program is free software: you can redistribute it and/or modify
 #        it under the terms of the GNU General Public License as published by
@@ -82,9 +82,7 @@ def StoreFile(sam_lines) :
         })
     return Donnees
 
-## 4/ Analyse git
-
-#A voir qui le fait. 
+## 4/ Analyse git 
 
 #### Convert the flag into binary ####
 def flagBinary(flag) :
@@ -120,7 +118,7 @@ def partiallyMapped(sam_line):
     
     partially_mapped_count = 0
 
-    with open ("only_partially_mapped.fasta", "a+") as partillay_mapped_fasta, open("summary_partially_mapped.txt", "w") as summary_file:
+    with open ("only_partially_mapped.fasta", "a+") as partiallay_mapped_fasta, open("summary_partially_mapped.txt", "w") as summary_file:
         for line in sam_line:
             col_line = line.split("\t")
             flag = flagBinary(col_line[1]) # We compute the same 
@@ -137,35 +135,38 @@ def partiallyMapped(sam_line):
 
 def OneMappedOneNot(sam_line):
     
-    one_mapped_one_not = 0
+    one_mapped_one_not_count = 0
 
-    with open ("OneMappedOneNot.fasta", "a+") as OneMappedOneNot, open("OneMappedOneNot.txt", "w") as summary_file:
+    with open("OneMappedOneNot.fasta", "a+") as fasta_out, open("one_mapped_one_not.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
-            flag = flagBinary(col_line[1])
-            flag2 = flagBinary(col_line[2]) 
+            flag = flagBinary(col_line1[1])
+            flag2 = flagBinary(col_line2[1]) 
 
-            if int(flag[-3]) == 1: 
-                if col_line[5] != "100M":
-                    OneMappedOneNot_count += 1
-                    OneMappedOneNot.write(toStringOutput(line))
+            if int(flag[-4]) == 1 : 
+                if col_line1[5] != "100M":
+                    OneMappedOneNot.fasta.write(toStringOutput(line1))
+            if int(flag2[-3]) == 1 : 
+                if col_line2[5] != "100M":
+                    OneMappedOneNot.fasta.write(toStringOutput(line2))
+                    one_mapped_one_not_count += 1
 
-        summary_file.write("Total Pairs with one mapped and one not : " + str(one_mapped_one_not) + "\n") 
-        return OneMappedOneNot_count
+        summary_file.write("Total Pairs with one mapped and one not : " + str(one_mapped_one_not_count) + "\n") 
+        return one_mapped_one_not_count
 
 #### Analyze pairs with one fully mapped read and one partially mapped. ####
 
 def OneMappedOnePartially(sam_line):
     
-    one_mapped_one_partially = 0
+    one_mapped_one_partially_count = 0
 
     with open ("OneMappedOnePartially.fasta", "a+") as OneMappedOnePartially, open("OneMappedOnePartially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
-            flag = flagBinary(col_line[1])
-            flag2 = flagBinary(col_line2) 
+            flag = flagBinary(col_line1[1])
+            flag2 = flagBinary(col_line2[1]) 
 
             if int(flag[-3]) == 1: 
                 if col_line[5] != "100M":
