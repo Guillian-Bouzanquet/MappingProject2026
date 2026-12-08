@@ -68,11 +68,18 @@ def checkFileSAM(file):
 #Code Tom 
 
 ## 3/ Store,
+#On récupère les fichiers de Read (sam_lines) dans le store, puis on casse les colonnes pour récupérer chaque informations 
+#Dans un dictionnaire.
 def StoreFile(sam_lines) : 
-    Donnees = [] #On crée une liste pour pouvoir la remplir.
+    Donnees = [] 
     for line in sam_lines: 
-        split("\t")
-        Donnees.append([([cols[0]]) ([cols[1]]), ([cols[5]])])
+        cols = line.split("\t")
+        Donnees.append({   
+        "qname": cols[0], 
+        "flag": int(cols[1]), 
+        "cigar": cols[5], 
+        "seq": cols[9]
+        })
     return Donnees
 
 ## 4/ Analyse git
@@ -137,14 +144,15 @@ def OneMappedOneNot(sam_line):
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
             flag = flagBinary(col_line[1])
-            flag2 = flagBinary(col_line2) # We compute the same 
+            flag2 = flagBinary(col_line[2]) 
 
             if int(flag[-3]) == 1: 
                 if col_line[5] != "100M":
-                    OneMappedOneNot += 1
+                    OneMappedOneNot_count += 1
                     OneMappedOneNot.write(toStringOutput(line))
 
         summary_file.write("Total Pairs with one mapped and one not : " + str(one_mapped_one_not) + "\n") 
+        return OneMappedOneNot_count
 
 #### Analyze pairs with one fully mapped read and one partially mapped. ####
 
@@ -157,15 +165,15 @@ def OneMappedOnePartially(sam_line):
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
             flag = flagBinary(col_line[1])
-            flag2 = flagBinary(col_line2) # We compute the same 
+            flag2 = flagBinary(col_line2) 
 
             if int(flag[-3]) == 1: 
                 if col_line[5] != "100M":
-                    one_mapped_one_partially += 1
+                    one_mapped_one_partially_count += 1
                     one_mapped_one_partially.write(toStringOutput(line))
 
         summary_file.write("Total Pairs with one mapped and one partially mapped : " + str(one_mapped_one_partially) + "\n") 
-
+        return one_mapped_one_partially_count
 
 ### Analyse the CIGAR = regular expression that summarise each read alignment ###
 def readCigar(cigar): 
@@ -246,8 +254,8 @@ def globalPercentCigar():
  
 #### Summarise the results ####
 
-def Summary(fileName):
-    #A faire par la suite. 
+def Summary(summary_file):
+    
    
 
 #### Main function ####
