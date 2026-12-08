@@ -65,10 +65,19 @@ def checkFileSAM(file):
 
 ## 2/ Read, 
 
+#Code Tom 
+
 ## 3/ Store,
-def StoreFile() : 
-    
+def StoreFile(sam_lines) : 
+    Donnees = [] #On crée une liste pour pouvoir la remplir.
+    for line in sam_lines: 
+        split("\t")
+        Donnees.append([([cols[0]]) ([cols[1]]), ([cols[5]])])
+    return Donnees
+
 ## 4/ Analyse git
+
+#A voir qui le fait. 
 
 #### Convert the flag into binary ####
 def flagBinary(flag) :
@@ -238,7 +247,7 @@ def globalPercentCigar():
 #### Summarise the results ####
 
 def Summary(fileName):
-    
+    #A faire par la suite. 
    
 
 #### Main function ####
