@@ -66,8 +66,9 @@ def checkFileSAM(file):
 ## 2/ Read, 
 
 ## 3/ Store,
-
-## 4/ Analyse 
+def StoreFile() : 
+    
+## 4/ Analyse git
 
 #### Convert the flag into binary ####
 def flagBinary(flag) :
