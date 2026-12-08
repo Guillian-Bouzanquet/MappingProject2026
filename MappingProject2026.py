@@ -132,7 +132,9 @@ def partiallyMapped(sam_line):
         return partially_mapped_count
 
 #### Analyze pairs with one mapped read and one not ####
-
+# L'objectif ici est de rajouter les codes des derniers cas pour les reads.
+# Ici, le code OneMappedOneNot pour un read mappé et un read non mappé est utilisé (basé sur les codes précédents.)
+# Cependant, cette fois ci , il faut ajouter plus de conditions, car on analyse des paires et non des reads seuls.
 def OneMappedOneNot(sam_line):
     
     one_mapped_one_not_count = 0
@@ -169,9 +171,13 @@ def OneMappedOnePartially(sam_line):
             flag2 = flagBinary(col_line2[1]) 
 
             if int(flag[-3]) == 1: 
-                if col_line[5] != "100M":
+                if col_line1[5] != "100M":
+                    one_mapped_one_partially.write(toStringOutput(line1))
+
+            if int(flag2[-2]) == 1:
+                if col_line2[5] != "100M" : 
+                    one_mapped_one_partially.write(toStringOutput(line2))
                     one_mapped_one_partially_count += 1
-                    one_mapped_one_partially.write(toStringOutput(line))
 
         summary_file.write("Total Pairs with one mapped and one partially mapped : " + str(one_mapped_one_partially) + "\n") 
         return one_mapped_one_partially_count
@@ -256,13 +262,14 @@ def globalPercentCigar():
 #### Summarise the results ####
 
 def Summary(summary_file):
-    
+    if summary_file in os.path.file(file):
+        print("not done, have to do it after all files are good")
    
 
 #### Main function ####
 
 def main(argv):
-    
+    print("not done, have to do it next")
 
 ############### LAUNCH THE SCRIPT ###############
 
