@@ -33,7 +33,7 @@
 
 ############### IMPORT MODULES ###############
 
-import os, sys, re
+import os, sys, re, argparse
 
 
 ############### FUNCTIONS TO :
@@ -301,14 +301,45 @@ def globalPercentCigar():
 #### Summarise the results ####
 
 def Summary(summary_file):
-    if summary_file in os.path.file():
-        print("not done, have to do it after all files are good")
-   
+#pas compris a quoi ça servait (lignes commentées mais pas effacées au cas où)
+	#if summary_file in os.path.file():
+	#	print("not done, have to do it after all files are good")
+	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("OneMappedOnePartially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
+		m1=n1.read()
+		m2=n2.read()
+		m3=n3.read()
+		m4=n4.read()
+		m5=n5.read()
+		file.write(m1+"\n"+m2+"\n"+m3+"\n"+m4+"\n"+m5+"\n")
 
 #### Main function ####
 
 def main(argv):
-    print("not done, have to do it next")
+    
+    # 0) OPTIONS
+    parser = argparse.ArgumentParser(description="SAM File Analyzer")
+    parser.add_argument("-i", "--input", required=True, help="Input SAM file")
+    parser.add_argument("-o", "--output", default=None, help="Output file name (.txt)")
+    args = parser.parse_args(argv)
+
+    # Partie Check
+    checkFileSAM(args.input)
+
+    # Partie Read
+    sam_lines = read(args.input)
+
+    # 3) PAIRES
+    pairs = buildPairs(sam_lines)
+
+    # 4) ANALYSE
+    unmapped(sam_lines)
+    partiallyMapped(sam_lines)
+    OneMappedOneNot(pairs)
+    OneMappedOnePartially(pairs)
+
+    # 5) SUMMARY
+    Summary(args.output)
+
 
 ############### LAUNCH THE SCRIPT ###############
 
