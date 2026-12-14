@@ -63,9 +63,48 @@ def checkFileSAM(file):
                     print("Erreur : une ligne a moins de 11 colonnes.")
                     exit()
 
+    print("Le fichier rentré est correct, début de l'extraction des données et des analyses...")
+
 ## 2/ Read, 
 
-#Code Tom 
+#besoin de return des fichiers adaptés aux code deja fourni
+#unmapped() attend une liste de ligne de fichier sam donc a priori return  une liste
+#readCigar() attend en entrée une chaine de cigar donc il faut une fonction différente (!)
+#besoin de checker chaque debut de ligne, on ne veut pas les headers commencant par @
+
+#Compter nb ligne (inutile finalement)
+#def count_line(pathtofile):
+#    with open(pathtofile, "r") as f:
+#        return sum(1 for line in f)
+
+#tester si le premier caractère est un "@"
+def is_header(ligne):
+    return ligne.startswith('@')
+    
+    
+#read qui renvoie une liste de ligne pour unmapped()
+def read(pathtofile):
+
+    with open(pathtofile, 'r') as file:
+        i = 0
+        liste = []
+        while (i != "") :
+            i = file.readline()
+            if i != "" and not is_header(i):
+                liste.append(i)
+    return liste
+
+#bloc qui renvoie une liste de cigar pour readCigar()
+def liste_cigar(pathtofile):
+
+    sam = read(pathtofile)
+    liste = []
+    taille = len(sam)
+    for i in range(taille) :
+        ligne = sam[i]
+        champs = ligne.split('\t')
+        liste.append(champs[5])
+    return liste
 
 ## 3/ Store,
 #On récupère les fichiers de Read (sam_lines) dans le store, puis on casse les colonnes pour récupérer chaque informations 
@@ -118,7 +157,7 @@ def partiallyMapped(sam_line):
     
     partially_mapped_count = 0
 
-    with open ("only_partially_mapped.fasta", "a+") as partiallay_mapped_fasta, open("summary_partially_mapped.txt", "w") as summary_file:
+    with open ("only_partially_mapped.fasta", "a+") as partially_mapped_fasta, open("summary_partially_mapped.txt", "w") as summary_file:
         for line in sam_line:
             col_line = line.split("\t")
             flag = flagBinary(col_line[1]) # We compute the same 
@@ -126,7 +165,7 @@ def partiallyMapped(sam_line):
             if int(flag[-2]) == 1: 
                 if col_line[5] != "100M":
                     partially_mapped_count += 1
-                    partillay_mapped_fasta.write(toStringOutput(line))
+                    partially_mapped_fasta.write(toStringOutput(line))
 
         summary_file.write("Total partially mapped reads: " + str(partially_mapped_count) + "\n") 
         return partially_mapped_count
@@ -163,7 +202,7 @@ def OneMappedOnePartially(sam_line):
     
     one_mapped_one_partially_count = 0
 
-    with open ("OneMappedOnePartially.fasta", "a+") as OneMappedOnePartially, open("OneMappedOnePartially.txt", "w") as summary_file:
+    with open ("OneMappedOnePartially.fasta", "a+") as one_mapped_one_partially, open("OneMappedOnePartially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
@@ -262,7 +301,7 @@ def globalPercentCigar():
 #### Summarise the results ####
 
 def Summary(summary_file):
-    if summary_file in os.path.file(file):
+    if summary_file in os.path.file():
         print("not done, have to do it after all files are good")
    
 
