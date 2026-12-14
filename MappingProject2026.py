@@ -202,7 +202,7 @@ def OneMappedOnePartially(sam_line):
     
     one_mapped_one_partially_count = 0
 
-    with open ("OneMappedOnePartially.fasta", "a+") as one_mapped_one_partially, open("OneMappedOnePartially.txt", "w") as summary_file:
+    with open ("OneMappedOnePartially.fasta", "a+") as one_mapped_one_partially, open("one_mapped_one_partially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
@@ -304,7 +304,7 @@ def Summary(summary_file):
 #pas compris a quoi ça servait (lignes commentées mais pas effacées au cas où)
 	#if summary_file in os.path.file():
 	#	print("not done, have to do it after all files are good")
-	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("OneMappedOnePartially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
+	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("one_mapped_one_partially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
 		m1=n1.read()
 		m2=n2.read()
 		m3=n3.read()
@@ -316,28 +316,19 @@ def Summary(summary_file):
 
 def main(argv):
     
-    # 0) OPTIONS
-    parser = argparse.ArgumentParser(description="SAM File Analyzer")
-    parser.add_argument("-i", "--input", required=True, help="Input SAM file")
-    parser.add_argument("-o", "--output", default=None, help="Output file name (.txt)")
-    args = parser.parse_args(argv)
-
     # Partie Check
     checkFileSAM(args.input)
 
     # Partie Read
     sam_lines = read(args.input)
 
-    # 3) PAIRES
-    pairs = buildPairs(sam_lines)
-
-    # 4) ANALYSE
+    # Partie Analyse (les fonctions pour chaque paires)
     unmapped(sam_lines)
     partiallyMapped(sam_lines)
     OneMappedOneNot(pairs)
     OneMappedOnePartially(pairs)
 
-    # 5) SUMMARY
+    # Partie Summary
     Summary(args.output)
 
 
