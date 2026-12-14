@@ -304,12 +304,13 @@ def Summary(summary_file):
 #pas compris a quoi ça servait (lignes commentées mais pas effacées au cas où)
 	#if summary_file in os.path.file():
 	#	print("not done, have to do it after all files are good")
-	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("OneMappedOnePartially.txt", "r") as n4:
+	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("OneMappedOnePartially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
 		m1=n1.read()
 		m2=n2.read()
 		m3=n3.read()
 		m4=n4.read()
-		file.write(m1+"\n"+m2+"\n"+m3+"\n"+m4+"\n")
+		m5=n5.read()
+		file.write(m1+"\n"+m2+"\n"+m3+"\n"+m4+"\n"+m5+"\n")
 		
 
 
