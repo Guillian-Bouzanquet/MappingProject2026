@@ -107,13 +107,19 @@ def liste_cigar(pathtofile):
     return liste
 
 
-#bloc qui renvoie une liste de paire de ligne
+#Bloc qui renvoie une liste de paire de ligne
 def liste_pairs (liste):
-    pairs = []
+    pairs = {}
+    for ligne in liste:
+        cols = ligne.split("\t")
+        flag = int(cols[1])
+        if flag & 0x1:
+            pairs.setdefault(col[0], []).append(ligne)
 
-    for i in range(0, len(liste), 2):
-        pair = [liste[i], liste[i+1]]
-        pairs.append(pair)
+    pairs = []
+    for nom in pairs:
+        if len(pairs[nom]) == 2:
+            pairs.append(pairs[nom])
     return pairs
 
 ## 3/ Store,
@@ -217,7 +223,7 @@ def OneMappedOnePartially(sam_line):
 
     one_mapped_one_partially_count = 0
 
-    with open("OneMappedOnePartially.fasta", "a+") as fasta_out, open("OneMappedOnePartially.txt", "w") as summary_file:
+    with open("OneMappedOnePartially.fasta", "a+") as fasta_out, open("one_mapped_one_partially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
@@ -356,7 +362,7 @@ def main(argv):
     OneMappedOnePartially(pairs)
 
     # Partie Summary
-    Summary(args.output)
+    #Summary(args.output)
 
 
 ############### LAUNCH THE SCRIPT ###############
