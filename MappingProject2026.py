@@ -145,6 +145,11 @@ def flagBinary(flag) :
             flagB.insert(0,'0') # We insert 0 to complete until the maximal flag size.
     return flagB
 
+#### Analyze the unmapped reads (not paired) ####
+def toStringOutput(line):
+    col_line = line.split("\t")
+    output = ">" + col_line[0] + "\n" + col_line[9] + "\n"
+    return output
 
 #### Analyze the unmapped reads (not paired) ####
 def unmapped(sam_line):
@@ -330,12 +335,19 @@ def Summary(summary_file):
 #### Main function ####
 
 def main(argv):
-    
+
+    # Partie Arguments
+    parser = argparse.ArgumentParser(description="SamReader.py")
+    parser.add_argument("-i", "--input", help="Input SAM file")
+    parser.add_argument("-o", "--output", help="Output file")
+    args = parser.parse_args(argv)
+
     # Partie Check
-    checkFileSAM(argv.input)
+    checkFileSAM(args.input)
 
     # Partie Read
     sam_lines = read(args.input)
+    pairs = liste_pairs(sam_lines)
 
     # Partie Analyse (les fonctions pour chaque paires)
     unmapped(sam_lines)
