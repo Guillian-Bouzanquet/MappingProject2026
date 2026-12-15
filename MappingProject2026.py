@@ -33,7 +33,7 @@
 
 ############### IMPORT MODULES ###############
 
-import os, sys, re
+import os, sys, re, argparse
 
 
 ############### FUNCTIONS TO :
@@ -208,26 +208,28 @@ def OneMappedOneNot(sam_line):
 #### Analyze pairs with one fully mapped read and one partially mapped. ####
 
 def OneMappedOnePartially(sam_line):
-    
+
     one_mapped_one_partially_count = 0
 
-    with open ("OneMappedOnePartially.fasta", "a+") as one_mapped_one_partially, open("OneMappedOnePartially.txt", "w") as summary_file:
+    with open("OneMappedOnePartially.fasta", "a+") as fasta_out, open("OneMappedOnePartially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
             flag = flagBinary(col_line1[1])
-            flag2 = flagBinary(col_line2[1]) 
+            flag2 = flagBinary(col_line2[1])
 
-            if int(flag[-3]) == 1: 
-                if col_line1[5] != "100M":
-                    one_mapped_one_partially.write(toStringOutput(line1))
+            #L'idée là c'est de se prendre les deux combinaisons possibles : TM+PM et PM+TM.
+            read1_full = int(flag[-3]) == 0 and col_line1[5] == "100M"
+            read1_partial = int(flag[-3]) == 0 and col_line1[5] != "100M"
+            read2_full = int(flag2[-3]) == 0 and col_line2[5] == "100M"
+            read2_partial = int(flag2[-3]) == 0 and col_line2[5] != "100M"
 
-            if int(flag2[-2]) == 1:
-                if col_line2[5] != "100M" : 
-                    one_mapped_one_partially.write(toStringOutput(line2))
-                    one_mapped_one_partially_count += 1
+            if (read1_full and read2_partial) or (read2_full and read1_partial):
+                one_mapped_one_partially_count += 1
+                fasta_out.write(toStringOutput(line1))
+                fasta_out.write(toStringOutput(line2))
 
-        summary_file.write("Total Pairs with one mapped and one partially mapped : " + str(one_mapped_one_partially) + "\n") 
+        summary_file.write("Total Pairs with one mapped and one partially mapped : " + str(one_mapped_one_partially_count) + "\n")
         return one_mapped_one_partially_count
 
 ### Analyse the CIGAR = regular expression that summarise each read alignment ###
@@ -246,33 +248,34 @@ def readCigar(cigar):
         else :
             val = "" + val + ext[i]  # Else concatenate in order of arrival
     
-    dico = {}
+    count_events = {}
     n = 0
     for k in key:   # Dictionnary contruction in range size lists              
-        if k not in dico.keys():    # for each key, insert int value
-            dico[k] = int(value[n])   # if key not exist, create and add value
+        if k not in count_events.keys():    # for each key, insert int value
+            count_events[k] = int(value[n])   # if key not exist, create and add value
             n += 1
         else:
-            dico[k] += int(value[n])  # inf key exist add value
+            count_events[k] += int(value[n])  # inf key exist add value
             n += 1
-    return dico
+    return count_events
 
 ### Analyse the CIGAR = regular expression that summarise each read alignment ###
-def percentMutation(dico):
+def percentMutation(count_events):
         
     totalValue = 0 # Total number of mutations
-    for v in dico :
-        totalValue += dico[v]
+    for v in count_events :
+        totalValue += count_events[v]
 
     mutList = ['M','I','D','S','H','N','P','X','=']
     res = ""
     for mut in mutList : # Calculated percent of mutation if mut present in the dictionnary, else, percent of mut = 0
-        if mut in dico.keys() :
-            res += (str(round((dico[mut] * 100) / totalValue, 2)) + ";")
+        if mut in count_events.keys() :
+            res += (str(round((count_events[mut] * 100) / totalValue, 2)) + ";")
         else :
             res += ("0.00" + ";")
     return res
 
+#Dans cette fonction, on calcule la moyenne des reads selon les évènements, match, insertion, délétion...
 def globalPercentCigar():
     """
       Global representation of cigar distribution.
@@ -313,6 +316,7 @@ def Summary(summary_file):
 #pas compris a quoi ça servait (lignes commentées mais pas effacées au cas où)
 	#if summary_file in os.path.file():
 	#	print("not done, have to do it after all files are good")
+
 	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("OneMappedOnePartially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
 		m1=n1.read()
 		m2=n2.read()
@@ -320,13 +324,31 @@ def Summary(summary_file):
 		m4=n4.read()
 		m5=n5.read()
 		file.write(m1+"\n"+m2+"\n"+m3+"\n"+m4+"\n"+m5+"\n")
+
 		
 
+=======
+>>>>>>> deb4feef27c417d3afa2a73a4886b566a15e2ed6
 
 #### Main function ####
 
 def main(argv):
-    print("not done, have to do it next")
+    
+    # Partie Check
+    checkFileSAM(args.input)
+
+    # Partie Read
+    sam_lines = read(args.input)
+
+    # Partie Analyse (les fonctions pour chaque paires)
+    unmapped(sam_lines)
+    partiallyMapped(sam_lines)
+    OneMappedOneNot(pairs)
+    OneMappedOnePartially(pairs)
+
+    # Partie Summary
+    Summary(args.output)
+
 
 ############### LAUNCH THE SCRIPT ###############
 

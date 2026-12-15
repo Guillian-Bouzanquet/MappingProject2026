@@ -11,7 +11,12 @@ In a terminal, use the following BASH command :
 
 ```python3 mappingproject your_file.sam```
 
-After using the programm, you'll receive a output ('-o) with all the informations you got for that specific SAM file.
+Make sure that you have a correct input to launch the program or else, it will crashes.
+
+After using the programm, you'll receive a output ('-o') in a summary file with all the informations you got for that specific SAM file. Those informatons contains all reads, their datas and the analysis that has been done.
 Here's a example :
 
-```EXAMPLE OF THE PROGRAM TO PUT AFTER.```
+```Summary : Filling this later.```
+
+Université de Montpellier
+M1 BioInformatique 2026-2027
