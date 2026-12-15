@@ -249,22 +249,24 @@ def readCigar(cigar):
             count_events[k] += int(value[n])  # inf key exist add value
             n += 1
     return count_events
+
 ### Analyse the CIGAR = regular expression that summarise each read alignment ###
-def percentMutation(dico):
+def percentMutation(count_events):
         
     totalValue = 0 # Total number of mutations
-    for v in dico :
-        totalValue += dico[v]
+    for v in count_events :
+        totalValue += count_events[v]
 
     mutList = ['M','I','D','S','H','N','P','X','=']
     res = ""
     for mut in mutList : # Calculated percent of mutation if mut present in the dictionnary, else, percent of mut = 0
-        if mut in dico.keys() :
-            res += (str(round((dico[mut] * 100) / totalValue, 2)) + ";")
+        if mut in count_events.keys() :
+            res += (str(round((count_events[mut] * 100) / totalValue, 2)) + ";")
         else :
             res += ("0.00" + ";")
     return res
 
+#Dans cette fonction, on calcule la moyenne des reads selon les évènements, match, insertion, délétion...
 def globalPercentCigar():
     """
       Global representation of cigar distribution.
