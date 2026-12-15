@@ -199,26 +199,28 @@ def OneMappedOneNot(sam_line):
 #### Analyze pairs with one fully mapped read and one partially mapped. ####
 
 def OneMappedOnePartially(sam_line):
-    
+
     one_mapped_one_partially_count = 0
 
-    with open ("OneMappedOnePartially.fasta", "a+") as one_mapped_one_partially, open("one_mapped_one_partially.txt", "w") as summary_file:
+    with open("OneMappedOnePartially.fasta", "a+") as fasta_out, open("OneMappedOnePartially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
             flag = flagBinary(col_line1[1])
-            flag2 = flagBinary(col_line2[1]) 
+            flag2 = flagBinary(col_line2[1])
 
-            if int(flag[-3]) == 1: 
-                if col_line1[5] != "100M":
-                    one_mapped_one_partially.write(toStringOutput(line1))
+            #L'idée là c'est de se prendre les deux combinaisons possibles : TM+PM et PM+TM.
+            read1_full = int(flag[-3]) == 0 and col_line1[5] == "100M"
+            read1_partial = int(flag[-3]) == 0 and col_line1[5] != "100M"
+            read2_full = int(flag2[-3]) == 0 and col_line2[5] == "100M"
+            read2_partial = int(flag2[-3]) == 0 and col_line2[5] != "100M"
 
-            if int(flag2[-2]) == 1:
-                if col_line2[5] != "100M" : 
-                    one_mapped_one_partially.write(toStringOutput(line2))
-                    one_mapped_one_partially_count += 1
+            if (read1_full and read2_partial) or (read2_full and read1_partial):
+                one_mapped_one_partially_count += 1
+                fasta_out.write(toStringOutput(line1))
+                fasta_out.write(toStringOutput(line2))
 
-        summary_file.write("Total Pairs with one mapped and one partially mapped : " + str(one_mapped_one_partially) + "\n") 
+        summary_file.write("Total Pairs with one mapped and one partially mapped : " + str(one_mapped_one_partially_count) + "\n")
         return one_mapped_one_partially_count
 
 ### Analyse the CIGAR = regular expression that summarise each read alignment ###
@@ -237,17 +239,16 @@ def readCigar(cigar):
         else :
             val = "" + val + ext[i]  # Else concatenate in order of arrival
     
-    dico = {}
+    count_events = {}
     n = 0
     for k in key:   # Dictionnary contruction in range size lists              
-        if k not in dico.keys():    # for each key, insert int value
-            dico[k] = int(value[n])   # if key not exist, create and add value
+        if k not in count_events.keys():    # for each key, insert int value
+            count_events[k] = int(value[n])   # if key not exist, create and add value
             n += 1
         else:
-            dico[k] += int(value[n])  # inf key exist add value
+            count_events[k] += int(value[n])  # inf key exist add value
             n += 1
-    return dico
-
+    return count_events
 ### Analyse the CIGAR = regular expression that summarise each read alignment ###
 def percentMutation(dico):
         
