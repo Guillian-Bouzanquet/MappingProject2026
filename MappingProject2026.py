@@ -106,6 +106,15 @@ def liste_cigar(pathtofile):
         liste.append(champs[5])
     return liste
 
+#bloc qui renvoie une liste de paire de ligne
+def liste_pairs (liste)
+    pairs = []
+
+    for i in range(0, len(liste), 2):
+        pair = [liste[i], liste[i+1]]
+        pairs.append(pair)
+    return pairs
+
 ## 3/ Store,
 #On récupère les fichiers de Read (sam_lines) dans le store, puis on casse les colonnes pour récupérer chaque informations 
 #Dans un dictionnaire.
