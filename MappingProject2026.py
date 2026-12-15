@@ -4,8 +4,8 @@
 
 #__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
 #__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
-#__version__ = "0.1.0"
-#__date__ = "24/11/2026"
+#__version__ = "0.5.0"
+#__date__ = "15/12/2026"
 #__licence__ ="This program is free software: you can redistribute it and/or modify
 #        it under the terms of the GNU General Public License as published by
 #        the Free Software Foundation, either version 3 of the License, or
@@ -105,6 +105,16 @@ def liste_cigar(pathtofile):
         champs = ligne.split('\t')
         liste.append(champs[5])
     return liste
+
+
+#bloc qui renvoie une liste de paire de ligne
+def liste_pairs (liste):
+    pairs = []
+
+    for i in range(0, len(liste), 2):
+        pair = [liste[i], liste[i+1]]
+        pairs.append(pair)
+    return pairs
 
 ## 3/ Store,
 #On récupère les fichiers de Read (sam_lines) dans le store, puis on casse les colonnes pour récupérer chaque informations 
@@ -271,33 +281,35 @@ def globalPercentCigar():
     """
       Global representation of cigar distribution.
     """
+
+#Voir pourquoi ce fichier spécifique : "outpuTable_cigar n'existe pas => A créer ?"
     
-    with open ("outpuTable_cigar.txt","r") as outpuTable, open("Final_Cigar_table.txt", "w") as FinalCigar:
-        nbReads, M, I, D, S, H, N, P, X, Egal = [0 for n in range(10)]
+    #with open ("outpuTable_cigar.txt","r") as outpuTable, open("Final_Cigar_table.txt", "w") as FinalCigar:
+        #nbReads, M, I, D, S, H, N, P, X, Egal = [0 for n in range(10)]
 
-        for line in outpuTable :
-            mutValues = line.split(";")
-            nbReads += 2
-            M += float(mutValues[2])+float(mutValues[12])
-            I += float(mutValues[3])+float(mutValues[13])
-            D += float(mutValues[4])+float(mutValues[14])
-            S += float(mutValues[5])+float(mutValues[15])
-            H += float(mutValues[6])+float(mutValues[16])
-            N += float(mutValues[7])+float(mutValues[17])
-            P += float(mutValues[8])+float(mutValues[18])
-            X += float(mutValues[9])+float(mutValues[19])
-            Egal += float(mutValues[10])+float(mutValues[20])
+        #for line in outpuTable :
+        #    mutValues = line.split(";")
+        #   nbReads += 2
+        #   M += float(mutValues[2])+float(mutValues[12])
+        #   I += float(mutValues[3])+float(mutValues[13])
+        #   D += float(mutValues[4])+float(mutValues[14])
+        #   S += float(mutValues[5])+float(mutValues[15])
+        #   H += float(mutValues[6])+float(mutValues[16])
+        #   N += float(mutValues[7])+float(mutValues[17])
+        #   P += float(mutValues[8])+float(mutValues[18])
+        #   X += float(mutValues[9])+float(mutValues[19])
+        #   Egal += float(mutValues[10])+float(mutValues[20])
 
-        FinalCigar.write("Global cigar mutation observed :"+"\n"
-                        +"Alignlent Match : "+str(round(M/nbReads,2))+"\n"
-                        +"Insertion : "+str(round(I/nbReads,2))+"\n"
-                        +"Deletion : "+str(round(D/nbReads,2))+"\n"
-                        +"Skipped region : "+str(round(S/nbReads,2))+"\n"
-                        +"Soft Clipping : "+str(round(H/nbReads,2))+"\n"
-                        +"Hard Clipping : "+str(round(N/nbReads,2))+"\n"
-                        +"Padding : "+str(round(P/nbReads,2))+"\n"
-                        +"Sequence Match : "+str(round(Egal/nbReads,2))+"\n"
-                        +"Sequence Mismatch : "+str(round(X/nbReads,2))+"\n")
+        #FinalCigar.write("Global cigar mutation observed :"+"\n"
+        #               +"Alignlent Match : "+str(round(M/nbReads,2))+"\n"
+        #               +"Insertion : "+str(round(I/nbReads,2))+"\n"
+        #               +"Deletion : "+str(round(D/nbReads,2))+"\n"
+        #               +"Skipped region : "+str(round(S/nbReads,2))+"\n"
+        #               +"Soft Clipping : "+str(round(H/nbReads,2))+"\n"
+        #               +"Hard Clipping : "+str(round(N/nbReads,2))+"\n"
+        #               +"Padding : "+str(round(P/nbReads,2))+"\n"
+        #               +"Sequence Match : "+str(round(Egal/nbReads,2))+"\n"
+        #               +"Sequence Mismatch : "+str(round(X/nbReads,2))+"\n")
 
 
  
@@ -320,7 +332,7 @@ def Summary(summary_file):
 def main(argv):
     
     # Partie Check
-    checkFileSAM(args.input)
+    checkFileSAM(argv.input)
 
     # Partie Read
     sam_lines = read(args.input)
