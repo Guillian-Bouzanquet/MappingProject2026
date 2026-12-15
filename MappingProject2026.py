@@ -206,13 +206,17 @@ def OneMappedOneNot(sam_line):
             flag = flagBinary(col_line1[1])
             flag2 = flagBinary(col_line2[1]) 
 
-            if int(flag[-4]) == 1 : 
-                if col_line1[5] != "100M":
-                    OneMappedOneNot.fasta.write(toStringOutput(line1))
-            if int(flag2[-3]) == 1 : 
-                if col_line2[5] != "100M":
-                    OneMappedOneNot.fasta.write(toStringOutput(line2))
-                    one_mapped_one_not_count += 1
+            #On fait les divers cas (1 mappé et non, et inversement.)
+            read1_full = int(flag[-3]) == 0 and col_line1[5] == "100M"
+            read2_unmapped = int(flag2[-3]) == 1
+            read2_full = int(flag2[-3]) == 0 and col_line2[5] == "100M"
+            read1_unmapped = int(flag[-3]) == 1
+
+            if (read1_full and read2_unmapped) or (read2_full and read1_unmapped):
+                one_mapped_one_not_count += 1
+                fasta_out.write(toStringOutput(line1))
+                fasta_out.write(toStringOutput(line2))
+
 
         summary_file.write("Total Pairs with one mapped and one not : " + str(one_mapped_one_not_count) + "\n") 
         return one_mapped_one_not_count
@@ -330,7 +334,7 @@ def Summary(summary_file):
 #pas compris a quoi ça servait (lignes commentées mais pas effacées au cas où)
 	#if summary_file in os.path.file():
 	#	print("not done, have to do it after all files are good")
-	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("one_mapped_one_partially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
+	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("OneMappedOnePartially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
 		m1=n1.read()
 		m2=n2.read()
 		m3=n3.read()
