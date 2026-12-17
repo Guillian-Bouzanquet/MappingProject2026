@@ -42,7 +42,7 @@ Sequence Mismatch : 0.2
 
 You will also get every single other independant file so you can check each data individually.
 
-Made by GRONDIN Tom and BOUZANQUET Guillian
-Université de Montpellier
-M1 BioInformatique 2026-2027
-***Some AI has be used, to do troubleshooting as well as fixing some issues with the code.***
+Made by GRONDIN Tom and BOUZANQUET Guillian  
+Université de Montpellier  
+M1 BioInformatique 2026-2027  
+***Some AI has be used, to do troubleshooting as well as fixing some issues with the code.***  
