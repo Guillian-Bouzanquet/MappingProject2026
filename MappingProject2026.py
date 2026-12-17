@@ -90,7 +90,7 @@ def read(pathtofile):
         liste = []
         while (i != "") :
             i = file.readline()
-            if i != "" and not is_header(i):
+            if i != "" and i.strip() != "" and not is_header(i):      #On ignore aussi les lignes vides
                 liste.append(i)
     return liste
 
@@ -109,17 +109,17 @@ def liste_cigar(pathtofile):
 
 #Bloc qui renvoie une liste de paire de ligne
 def liste_pairs (liste):
-    pairs = {}
+    groups = {}                                   #Dictionnaire : clé = nom du read, valeur = liste de ses lignes
     for ligne in liste:
         cols = ligne.split("\t")
         flag = int(cols[1])
-        if flag & 0x1:
-            pairs.setdefault(col[0], []).append(ligne)
+        if flag & 0x1:                            #On ne garde que les reads appariés (bit 1 du FLAG)
+            groups.setdefault(cols[0], []).append(ligne)
 
-    pairs = []
-    for nom in pairs:
-        if len(pairs[nom]) == 2:
-            pairs.append(pairs[nom])
+    pairs = []                                    #Liste finale : une paire = [ligne1, ligne2]
+    for nom in groups:
+        if len(groups[nom]) == 2:
+            pairs.append(groups[nom])
     return pairs
 
 ## 3/ Store,
@@ -183,8 +183,8 @@ def partiallyMapped(sam_line):
             col_line = line.split("\t")
             flag = flagBinary(col_line[1]) # We compute the same 
 
-            if int(flag[-2]) == 1: 
-                if col_line[5] != "100M":
+            if int(flag[-3]) == 0:
+                if col_line[5] != "*":
                     partially_mapped_count += 1
                     partially_mapped_fasta.write(toStringOutput(line))
 
@@ -207,9 +207,9 @@ def OneMappedOneNot(sam_line):
             flag2 = flagBinary(col_line2[1]) 
 
             #On fait les divers cas (1 mappé et non, et inversement.)
-            read1_full = int(flag[-3]) == 0 and col_line1[5] == "100M"
+            read1_full = int(flag[-3]) == 0 and col_line1[5] != "*"
             read2_unmapped = int(flag2[-3]) == 1
-            read2_full = int(flag2[-3]) == 0 and col_line2[5] == "100M"
+            read2_full = int(flag2[-3]) == 0 and col_line2[5] != "*"
             read1_unmapped = int(flag[-3]) == 1
 
             if (read1_full and read2_unmapped) or (read2_full and read1_unmapped):
@@ -227,7 +227,7 @@ def OneMappedOnePartially(sam_line):
 
     one_mapped_one_partially_count = 0
 
-    with open("OneMappedOnePartially.fasta", "a+") as fasta_out, open("one_mapped_one_partially.txt", "w") as summary_file:
+    with open("OneMappedOnePartially.fasta", "a+") as fasta_out, open("OneMappedOnePartially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
@@ -235,10 +235,10 @@ def OneMappedOnePartially(sam_line):
             flag2 = flagBinary(col_line2[1])
 
             #L'idée là c'est de se prendre les deux combinaisons possibles : TM+PM et PM+TM.
-            read1_full = int(flag[-3]) == 0 and col_line1[5] == "100M"
-            read1_partial = int(flag[-3]) == 0 and col_line1[5] != "100M"
-            read2_full = int(flag2[-3]) == 0 and col_line2[5] == "100M"
-            read2_partial = int(flag2[-3]) == 0 and col_line2[5] != "100M"
+            read1_full = int(flag[-3]) == 0 and col_line1[5] != "*" and "S" not in col_line1[5]
+            read1_partial = int(flag[-3]) == 0 and col_line1[5] != "*" and "S" in col_line1[5]
+            read2_full = int(flag2[-3]) == 0 and col_line2[5] != "*" and "S" not in col_line2[5]
+            read2_partial = int(flag2[-3]) == 0 and col_line2[5] != "*" and "S" in col_line2[5]
 
             if (read1_full and read2_partial) or (read2_full and read1_partial):
                 one_mapped_one_partially_count += 1
@@ -251,7 +251,7 @@ def OneMappedOnePartially(sam_line):
 ### Analyse the CIGAR = regular expression that summarise each read alignment ###
 def readCigar(cigar): 
    
-    ext = re.findall('\w',cigar) # split cigar 
+    ext = re.findall(r'[\w=]',cigar) # split cigar 
     key=[] 
     value=[]    
     val=""
@@ -291,56 +291,86 @@ def percentMutation(count_events):
             res += ("0.00" + ";")
     return res
 
+#Construit la table lue par globalPercentCigar : une ligne par paire.
+#Format d'une ligne : nom;cigar1;9 pourcentages du read 1;cigar2;9 pourcentages du read 2
+#(les pourcentages viennent de readCigar puis percentMutation, dans l'ordre M,I,D,S,H,N,P,X,=)
+def buildCigarTable(pairs):
+    with open("outpuTable_cigar.txt", "w") as table:
+        for line1, line2 in pairs:
+            col_line1 = line1.split("\t")
+            col_line2 = line2.split("\t")
+            cigar1 = col_line1[5]
+            cigar2 = col_line2[5]
+
+            if cigar1 == "*" or cigar2 == "*":      #Un read non mappé n'a pas de CIGAR : on ignore cette paire
+                continue
+
+            percent1 = percentMutation(readCigar(cigar1))
+            percent2 = percentMutation(readCigar(cigar2))
+            table.write(col_line1[0] + ";" + cigar1 + ";" + percent1 + cigar2 + ";" + percent2 + "\n")
+
 #Dans cette fonction, on calcule la moyenne des reads selon les évènements, match, insertion, délétion...
+#Elle lit le fichier outpuTable_cigar.txt, créé par buildCigarTable.
 def globalPercentCigar():
     """
       Global representation of cigar distribution.
     """
 
-#Voir pourquoi ce fichier spécifique : "outpuTable_cigar n'existe pas => A créer ?"
-    
-    #with open ("outpuTable_cigar.txt","r") as outpuTable, open("Final_Cigar_table.txt", "w") as FinalCigar:
-        #nbReads, M, I, D, S, H, N, P, X, Egal = [0 for n in range(10)]
+    with open ("outpuTable_cigar.txt","r") as outpuTable, open("Final_Cigar_table.txt", "w") as FinalCigar:
+        nbReads, M, I, D, S, H, N, P, X, Egal = [0 for n in range(10)]
 
-        #for line in outpuTable :
-        #    mutValues = line.split(";")
-        #   nbReads += 2
-        #   M += float(mutValues[2])+float(mutValues[12])
-        #   I += float(mutValues[3])+float(mutValues[13])
-        #   D += float(mutValues[4])+float(mutValues[14])
-        #   S += float(mutValues[5])+float(mutValues[15])
-        #   H += float(mutValues[6])+float(mutValues[16])
-        #   N += float(mutValues[7])+float(mutValues[17])
-        #   P += float(mutValues[8])+float(mutValues[18])
-        #   X += float(mutValues[9])+float(mutValues[19])
-        #   Egal += float(mutValues[10])+float(mutValues[20])
+        for line in outpuTable :
+            mutValues = line.split(";")
+            nbReads += 2
+            M += float(mutValues[2])+float(mutValues[12])
+            I += float(mutValues[3])+float(mutValues[13])
+            D += float(mutValues[4])+float(mutValues[14])
+            S += float(mutValues[5])+float(mutValues[15])
+            H += float(mutValues[6])+float(mutValues[16])
+            N += float(mutValues[7])+float(mutValues[17])
+            P += float(mutValues[8])+float(mutValues[18])
+            X += float(mutValues[9])+float(mutValues[19])
+            Egal += float(mutValues[10])+float(mutValues[20])
 
-        #FinalCigar.write("Global cigar mutation observed :"+"\n"
-        #               +"Alignlent Match : "+str(round(M/nbReads,2))+"\n"
-        #               +"Insertion : "+str(round(I/nbReads,2))+"\n"
-        #               +"Deletion : "+str(round(D/nbReads,2))+"\n"
-        #               +"Skipped region : "+str(round(S/nbReads,2))+"\n"
-        #               +"Soft Clipping : "+str(round(H/nbReads,2))+"\n"
-        #               +"Hard Clipping : "+str(round(N/nbReads,2))+"\n"
-        #               +"Padding : "+str(round(P/nbReads,2))+"\n"
-        #               +"Sequence Match : "+str(round(Egal/nbReads,2))+"\n"
-        #               +"Sequence Mismatch : "+str(round(X/nbReads,2))+"\n")
+        if nbReads == 0:                            #Aucune paire avec deux reads alignés : on évite la division par zéro
+            FinalCigar.write("Global cigar mutation observed : aucune paire dont les deux reads sont alignés.\n")
+            return
+
+        FinalCigar.write("Global cigar mutation observed :"+"\n"
+                        +"Alignment Match : "+str(round(M/nbReads,2))+"\n"
+                        +"Insertion : "+str(round(I/nbReads,2))+"\n"
+                        +"Deletion : "+str(round(D/nbReads,2))+"\n"
+                        +"Soft Clipping : "+str(round(S/nbReads,2))+"\n"
+                        +"Hard Clipping : "+str(round(H/nbReads,2))+"\n"
+                        +"Skipped region : "+str(round(N/nbReads,2))+"\n"
+                        +"Padding : "+str(round(P/nbReads,2))+"\n"
+                        +"Sequence Match : "+str(round(Egal/nbReads,2))+"\n"
+                        +"Sequence Mismatch : "+str(round(X/nbReads,2))+"\n")
 
 
- 
 #### Summarise the results ####
 
-def Summary(summary_file):
-#pas compris a quoi ça servait (lignes commentées mais pas effacées au cas où)
-	#if summary_file in os.path.file():
-	#	print("not done, have to do it after all files are good")
-	with open (summary_file, "w") as file, open("summary_unmapped.txt", "r") as n1, open("summary_partially_mapped.txt", "r") as n2, open("one_mapped_one_not.txt", "r") as n3, open("OneMappedOnePartially.txt", "r") as n4, open("Final_Cigar_table.txt", "r") as n5:
-		m1=n1.read() 
-		m2=n2.read()
-		m3=n3.read()
-		m4=n4.read()
-		m5=n5.read()
-		file.write(m1+"\n"+m2+"\n"+m3+"\n"+m4+"\n"+m5+"\n")
+def Summary(fileName):
+    #On rassemble les 4 petits fichiers de résumé (un par catégorie) en un seul texte.
+    summary_files = ["summary_unmapped.txt",
+                     "summary_partially_mapped.txt",
+                     "one_mapped_one_not.txt",
+                     "one_mapped_one_partially.txt",
+                     "Final_Cigar_table.txt"]
+
+    text = "===== SUMMARY =====\n"
+    for name in summary_files:
+        with open(name, "r") as f:
+            text += f.read()
+
+    #Pas d'option -o : on affiche dans le terminal, sinon on écrit dans le fichier demandé.
+    if fileName is None:
+        print(text)
+    else:
+        with open(fileName, "w") as out:
+            out.write(text)
+
+print("Le programme a tourné sans erreur !")
 
 #### Main function ####
 
@@ -348,7 +378,7 @@ def main(argv):
 
     # Partie Arguments
     parser = argparse.ArgumentParser(description="SamReader.py")
-    parser.add_argument("-i", "--input", help="Input SAM file")
+    parser.add_argument("-i", "--input", required=True, help="Input SAM file")
     parser.add_argument("-o", "--output", help="Output file")
     args = parser.parse_args(argv)
 
@@ -365,11 +395,15 @@ def main(argv):
     OneMappedOneNot(pairs)
     OneMappedOnePartially(pairs)
 
-    # Partie Summary :
-    #Summary(args.output)
+    # Partie CIGAR
+    buildCigarTable(pairs)
+    globalPercentCigar()
+
+    # Partie Summary
+    Summary(args.output)
 
 
-############# LAUNCH THE SCRIPT #############
+############### LAUNCH THE SCRIPT ###############
 
-if __name__ == "__main__": 
+if __name__ == "__main__":
     main(sys.argv[1:])
