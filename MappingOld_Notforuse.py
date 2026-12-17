@@ -2,20 +2,20 @@
 #-*- coding : utf-8 -*-
 
 
-__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
-__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
-__version__ = "0.0.1"
-__date__ = "24/11/2026"
-__licence__ ="This program is free software: you can redistribute it and/or modify
-        it under the terms of the GNU General Public License as published by
-        the Free Software Foundation, either version 3 of the License, or
-        (at your option) any later version.
-        This program is distributed in the hope that it will be useful,
-        but WITHOUT ANY WARRANTY; without even the implied warranty of
-        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-        GNU General Public License for more details.
-        You should have received a copy of the GNU General Public License
-        along with this program. If not, see <https://www.gnu.org/licenses/>."
+#__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
+#__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
+#__version__ = "0.0.1"
+#__date__ = "24/11/2026"
+#__licence__ ="This program is free software: you can redistribute it and/or modify
+#       it under the terms of the GNU General Public License as published by
+#       the Free Software Foundation, either version 3 of the License, or
+#       (at your option) any later version.
+#       This program is distributed in the hope that it will be useful,
+#       but WITHOUT ANY WARRANTY; without even the implied warranty of
+#       MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+#       GNU General Public License for more details.
+#       You should have received a copy of the GNU General Public License
+#       along with this program. If not, see <https://www.gnu.org/licenses/>."
 
 
      
@@ -33,7 +33,7 @@ __licence__ ="This program is free software: you can redistribute it and/or modi
 
 ############### IMPORT MODULES ###############
 
-import os, sys, re ....
+#import os, sys, re ....
 
 
 ############### FUNCTIONS TO :
