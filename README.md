@@ -18,7 +18,7 @@ After using the programm, you'll receive a output ('-o') in a summary file with 
 
 ***Note : The output format will be displayed with the name you chosed.***
 
-**\_\_Here's a example :\_\_**
+**Here's a example :**
 
 ```text
 ===== SUMMARY =====
