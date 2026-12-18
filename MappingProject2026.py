@@ -1,10 +1,10 @@
 #!/usr/bin/python3
-#-*- coding : utf-8 -*-
+# -*- coding : utf-8 -*-
 
 
 #__authors__ = ("GRONDIN Tom", "BOUZANQUET Guillian")
 #__contact__ = ("tom.grondin@etu.umontpellier.fr","guillain.bouzanquet@etu.umontpellier.fr")
-#__version__ = "0.5.0"
+#__version__ = "1.0.1"
 #__date__ = "15/12/2026"
 #__licence__ ="This program is free software: you can redistribute it and/or modify
 #        it under the terms of the GNU General Public License as published by
@@ -161,7 +161,7 @@ def toStringOutput(line):
 def unmapped(sam_line):
     
     unmapped_count = 0
-    with open ("only_unmapped.fasta", "a+") as unmapped_fasta, open("summary_unmapped.txt", "w") as summary_file:
+    with open ("only_unmapped.fasta", "w") as unmapped_fasta, open("summary_unmapped.txt", "w") as summary_file:
         for line in sam_line:
             col_line = line.split("\t")
             flag = flagBinary(col_line[1])
@@ -174,23 +174,24 @@ def unmapped(sam_line):
         return unmapped_count
 
 #### Analyze the partially mapped reads ####
+#### Analyze the partially mapped reads ####
 def partiallyMapped(sam_line):
     
     partially_mapped_count = 0
 
-    with open ("only_partially_mapped.fasta", "a+") as partially_mapped_fasta, open("summary_partially_mapped.txt", "w") as summary_file:
+    with open ("only_partially_mapped.fasta", "w") as partially_mapped_fasta, open("summary_partially_mapped.txt", "w") as summary_file:
         for line in sam_line:
             col_line = line.split("\t")
-            flag = flagBinary(col_line[1]) # We compute the same 
+            flag = flagBinary(col_line[1])
 
             if int(flag[-3]) == 0:
-                if col_line[5] != "*":
+                if col_line[5] != "*" and "S" in col_line[5]:   # <-- AJOUT : on exige du soft-clipping
                     partially_mapped_count += 1
                     partially_mapped_fasta.write(toStringOutput(line))
 
         summary_file.write("Total partially mapped reads: " + str(partially_mapped_count) + "\n") 
         return partially_mapped_count
-
+    
 #### Analyze pairs with one mapped read and one not ####
 # L'objectif ici est de rajouter les codes des derniers cas pour les reads.
 # Ici, le code OneMappedOneNot pour un read mappé et un read non mappé est utilisé (basé sur les codes précédents.)
@@ -199,7 +200,7 @@ def OneMappedOneNot(sam_line):
     
     one_mapped_one_not_count = 0
 
-    with open("OneMappedOneNot.fasta", "a+") as fasta_out, open("one_mapped_one_not.txt", "w") as summary_file:
+    with open("OneMappedOneNot.fasta", "w") as fasta_out, open("one_mapped_one_not.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
@@ -227,7 +228,7 @@ def OneMappedOnePartially(sam_line):
 
     one_mapped_one_partially_count = 0
 
-    with open("OneMappedOnePartially.fasta", "a+") as fasta_out, open("one_mapped_one_partially.txt", "w") as summary_file:
+    with open("OneMappedOnePartially.fasta", "w") as fasta_out, open("one_mapped_one_partially.txt", "w") as summary_file:
         for line1, line2 in sam_line:
             col_line1 = line1.split("\t")
             col_line2 = line2.split("\t")
@@ -337,15 +338,15 @@ def globalPercentCigar():
             return
 
         FinalCigar.write("Global cigar mutation observed :"+"\n"
-                        +"Alignment Match : "+str(round(M/nbReads,2))+"\n"
-                        +"Insertion : "+str(round(I/nbReads,2))+"\n"
-                        +"Deletion : "+str(round(D/nbReads,2))+"\n"
-                        +"Soft Clipping : "+str(round(S/nbReads,2))+"\n"
-                        +"Hard Clipping : "+str(round(H/nbReads,2))+"\n"
-                        +"Skipped region : "+str(round(N/nbReads,2))+"\n"
-                        +"Padding : "+str(round(P/nbReads,2))+"\n"
-                        +"Sequence Match : "+str(round(Egal/nbReads,2))+"\n"
-                        +"Sequence Mismatch : "+str(round(X/nbReads,2))+"\n")
+                        +"Alignment Match : "+str(round(M/nbReads,5))+"\n"
+                        +"Insertion : "+str(round(I/nbReads,5))+"\n"
+                        +"Deletion : "+str(round(D/nbReads,5))+"\n"
+                        +"Soft Clipping : "+str(round(S/nbReads,5))+"\n"
+                        +"Hard Clipping : "+str(round(H/nbReads,5))+"\n"
+                        +"Skipped region : "+str(round(N/nbReads,5))+"\n"
+                        +"Padding : "+str(round(P/nbReads,5))+"\n"
+                        +"Sequence Match : "+str(round(Egal/nbReads,5))+"\n"
+                        +"Sequence Mismatch : "+str(round(X/nbReads,5))+"\n")
 
 
 #### Summarise the results ####
@@ -369,8 +370,6 @@ def Summary(fileName):
     else:
         with open(fileName, "w") as out:
             out.write(text)
-
-print("Le programme a tourné sans erreur !")
 
 #### Main function ####
 
@@ -402,6 +401,12 @@ def main(argv):
     # Partie Summary
     Summary(args.output)
 
+    print("Le programme a tourné sans erreur !")
+
+############### LAUNCH THE SCRIPT ###############
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
 
 ############### LAUNCH THE SCRIPT ###############
 
