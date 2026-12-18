@@ -48,4 +48,4 @@ Université de Montpellier
 
 M1 BioInformatique 2026-2027 
  
-***Some AI has be used, to do troubleshooting as well as fixing some issues with the code.***  
+***Some AI has been used, to do troubleshooting as well as fixing some issues with the code.***  
